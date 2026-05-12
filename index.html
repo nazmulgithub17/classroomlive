@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ClassRoom Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== LANDING / JOIN PAGE ========== -->
+  <div id="page-landing" class="page active">
+    <div class="landing-bg">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+      <div class="blob blob3"></div>
+    </div>
+    <div class="landing-center">
+      <div class="logo-wrap">
+        <span class="logo-icon">🎓</span>
+        <h1 class="logo-text">ClassRoom<span class="accent">Live</span></h1>
+      </div>
+      <p class="tagline">Anonymous questions. Real learning. Zero embarrassment.</p>
+
+      <div class="role-cards">
+        <div class="role-card teacher-card" onclick="selectRole('teacher')">
+          <div class="role-icon">🧑‍🏫</div>
+          <div class="role-label">Teacher</div>
+          <div class="role-desc">Host a session, share slides, answer questions</div>
+        </div>
+        <div class="role-card student-card" onclick="selectRole('student')">
+          <div class="role-icon">🙋</div>
+          <div class="role-label">Student</div>
+          <div class="role-desc">Join anonymously and ask freely</div>
+        </div>
+      </div>
+
+      <!-- Teacher Setup -->
+      <div id="teacher-setup" class="setup-box hidden">
+        <h3>Create Your Room</h3>
+        <input type="text" id="teacher-name" placeholder="Your name (e.g. Mr. Rahim)" maxlength="30"/>
+        <input type="text" id="room-topic" placeholder="Topic (e.g. Physics – Chapter 3)" maxlength="50"/>
+        <button class="btn-primary" onclick="createRoom()">🚀 Start Session</button>
+      </div>
+
+      <!-- Student Join -->
+      <div id="student-join" class="setup-box hidden">
+        <h3>Join a Room</h3>
+        <input type="text" id="room-code-input" placeholder="Enter Room Code (e.g. PHY101)" maxlength="10" style="text-transform:uppercase"/>
+        <button class="btn-primary" onclick="joinRoom()">🎒 Join Session</button>
+        <p class="demo-hint">No code? Try <strong onclick="demoJoin()" style="cursor:pointer;text-decoration:underline">DEMO</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TEACHER DASHBOARD ========== -->
+  <div id="page-teacher" class="page">
+    <div class="top-bar">
+      <div class="top-left">
+        <span class="logo-sm">🎓 ClassRoom<span class="accent">Live</span></span>
+        <span class="room-badge" id="t-room-code">PHY101</span>
+      </div>
+      <div class="top-center" id="t-topic">Physics – Chapter 3</div>
+      <div class="top-right">
+        <span class="live-dot"></span>
+        <span id="t-student-count">0</span> students
+        <button class="btn-end" onclick="endSession()">End Session</button>
+      </div>
+    </div>
+
+    <div class="teacher-layout">
+      <!-- LEFT: Slide area -->
+      <div class="slide-panel">
+        <div class="slide-header">
+          <span>📽️ Presentation</span>
+          <div class="slide-controls">
+            <button onclick="prevSlide()">‹</button>
+            <span id="slide-indicator">1 / 1</span>
+            <button onclick="nextSlide()">›</button>
+            <button class="btn-add-slide" onclick="addSlide()">+ Slide</button>
+          </div>
+        </div>
+        <div class="slide-canvas" id="slide-canvas">
+          <div class="slide-edit-area" contenteditable="true" id="slide-content" data-placeholder="Click to type your slide content here..."></div>
+        </div>
+        <div class="slide-toolbar">
+          <button onclick="formatSlide('h1')">H1</button>
+          <button onclick="formatSlide('h2')">H2</button>
+          <button onclick="formatSlide('bold')">B</button>
+          <button onclick="formatSlide('bullet')">• List</button>
+          <button onclick="clearSlide()">🗑️ Clear</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Question panel -->
+      <div class="q-panel teacher-q-panel">
+        <div class="q-panel-header">
+          <span>❓ Questions</span>
+          <div class="q-filter-tabs">
+            <button class="tab-btn active" onclick="filterQ('all', this)">All</button>
+            <button class="tab-btn" onclick="filterQ('unanswered', this)">Unanswered</button>
+            <button class="tab-btn" onclick="filterQ('answered', this)">Done</button>
+          </div>
+        </div>
+        <div class="q-list" id="teacher-q-list">
+          <div class="empty-state">
+            <span>🔇</span>
+            <p>No questions yet.<br>Students will appear here anonymously.</p>
+          </div>
+        </div>
+
+        <!-- Poll section -->
+        <div class="poll-section">
+          <div class="poll-header">📊 Quick Poll</div>
+          <input type="text" id="poll-question" placeholder="Ask a poll question..." />
+          <div class="poll-options-input">
+            <input type="text" id="opt-a" placeholder="Option A" />
+            <input type="text" id="opt-b" placeholder="Option B" />
+            <input type="text" id="opt-c" placeholder="Option C" />
+            <input type="text" id="opt-d" placeholder="Option D" />
+          </div>
+          <button class="btn-primary small" onclick="launchPoll()">🚀 Launch Poll</button>
+          <div id="poll-results" class="poll-results hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confusion meter -->
+    <div class="confusion-bar">
+      <span class="confusion-label">😕 Confusion Meter</span>
+      <div class="confusion-track">
+        <div class="confusion-fill" id="confusion-fill" style="width:0%"></div>
+      </div>
+      <span id="confusion-pct">0%</span>
+      <span class="confusion-hint">students are confused</span>
+    </div>
+  </div>
+
+  <!-- ========== STUDENT VIEW ========== -->
+  <div id="page-student" class="page">
+    <div class="top-bar student-bar">
+      <div class="top-left">
+        <span class="logo-sm">🎓 ClassRoom<span class="accent">Live</span></span>
+        <span class="room-badge" id="s-room-code">PHY101</span>
+      </div>
+      <div class="top-center" id="s-topic">Physics – Chapter 3</div>
+      <div class="top-right">
+        <button class="btn-confused" id="confused-btn" onclick="toggleConfused()">😕 I'm Confused</button>
+      </div>
+    </div>
+
+    <div class="student-layout">
+      <!-- LEFT: Shared slide (read only) -->
+      <div class="slide-panel read-only">
+        <div class="slide-header">
+          <span>📽️ Shared Slide</span>
+          <span id="s-slide-indicator" class="slide-ind-sm">Slide 1</span>
+        </div>
+        <div class="slide-canvas student-slide" id="student-slide-canvas">
+          <div class="slide-view-area" id="student-slide-content">Waiting for teacher...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Q&A panel for student -->
+      <div class="q-panel student-q-panel">
+        <div class="q-panel-header">
+          <span>💬 Ask Anonymously</span>
+        </div>
+
+        <div class="ask-box">
+          <textarea id="student-question" placeholder="Type your question... (no one will know it's you 🙈)" rows="3" maxlength="300"></textarea>
+          <div class="ask-footer">
+            <span id="char-count">0/300</span>
+            <button class="btn-primary small" onclick="submitQuestion()">Send ✈️</button>
+          </div>
+        </div>
+
+        <div class="q-divider">All Questions (upvote what you also want answered)</div>
+
+        <div class="q-list" id="student-q-list">
+          <div class="empty-state">
+            <span>🤫</span>
+            <p>Be the first to ask!<br>No one knows who you are.</p>
+          </div>
+        </div>
+
+        <!-- Poll answer area -->
+        <div id="student-poll" class="student-poll hidden">
+          <div class="poll-header">📊 Live Poll</div>
+          <div id="poll-q-text" class="poll-q-text"></div>
+          <div id="poll-choices" class="poll-choices"></div>
+          <div id="poll-voted-msg" class="hidden" style="text-align:center;color:var(--accent);margin-top:10px">✅ Vote recorded!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
